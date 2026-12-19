@@ -135,6 +135,11 @@ export default async function handler(req, res) {
       }
       const tb = Array.isArray(b.tb) ? b.tb.map(Number) : null;
       if (!tb || tb.length !== 2 || tb.some(n => !Number.isFinite(n) || n < 0 || n > 400)) return res.status(400).json({ error: "Enter a score for both teams in the tiebreaker game." });
+      { const g = C.games.find(x => x.m === C.tb);
+        if (g) { const mine = picks[g.m] === g.t1 ? tb[0] : tb[1], other = picks[g.m] === g.t1 ? tb[1] : tb[0];
+          if (mine === other) return res.status(400).json({ error: "Your tiebreaker scores are tied. Make one team score more." });
+          if (c === "lid" && mine > other) return res.status(400).json({ error: "Your tiebreaker doesn't match your pick: the team you picked to sink needs the lower score." });
+          if (c === "crown" && mine < other) return res.status(400).json({ error: "Your tiebreaker doesn't match your pick: the team you picked to win needs the higher score." }); } }
       await setKV(`proph:${ctx.yr}:e:${w}:${uid}`, JSON.stringify({ picks, tb, at: now.toISOString(), by: boss && b.asCommish ? "commish" : "self" }));
       return res.status(200).json({ ok: true });
     }

@@ -812,6 +812,23 @@ details.fold[open] > summary::after { content: "\2212"; }
 .ph-bl { font-size: .9rem; }
 .ph-banner .tc { grid-column: 2; grid-row: 1 / span 3; color: #3b2a12; }
 .ph-banner:active { filter: brightness(.95); }
+
+/* Prophecy picks by side (Dec 19): green check to win, red flush to sink */
+.ph-pair.crown button[aria-pressed="true"] { border-color: #2f8a4c; background: color-mix(in srgb, #2f8a4c 14%, var(--surface)); }
+.ph-pair.lid button[aria-pressed="true"] { border-color: #c0392b; background: color-mix(in srgb, #c0392b 14%, var(--surface)); }
+.ph-pair button[aria-pressed="true"] b::before { content: none; }
+.ph-badge { justify-self: center; font-style: normal; font-weight: 800; font-size: .8rem; padding: 2px 10px; border-radius: 999px; margin-top: 4px; color: #fff; }
+.ph-pair.crown .ph-badge { background: #2f8a4c; }
+.ph-pair.lid .ph-badge { background: #c0392b; }
+.ph-hint.win { color: #2f8a4c; }
+.ph-tbwarn { flex: 1 1 100%; margin: 0; color: var(--loss); font-weight: 650; font-size: .9rem; }
+.ph-tbwarn:empty { display: none; }
+#ph-modal { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 20px; background: rgba(0, 0, 0, .45); }
+#ph-modal[hidden] { display: none; }
+.ph-mbox { display: grid; gap: 10px; max-width: 360px; width: 100%; text-align: center; background: var(--surface); color: var(--ink); border-radius: 18px; padding: 20px; box-shadow: 0 10px 30px rgba(0, 0, 0, .3); }
+.ph-mbox b { font-family: var(--display); font-variation-settings: "wdth" 80; font-size: 1.3rem; }
+.ph-mbox p { margin: 0; }
+.ph-mbox .ph-save { margin: 6px auto 0; }
 </style>
 
 <header class="topbar">
@@ -5858,6 +5875,23 @@ function wTeam(W, tm) {
   const phWhen = iso => new Date(iso).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" }) + " CT";
   const PH_NAME = { crown: "Championship Prophecy", lid: "Toilet Bowl Prophecy" };
   const PH_TITLE = { crown: "Prophet of the Crown", lid: "Prophet of the Lid" };
+  // Tiebreaker must agree with the pick in the tiebreaker game (Dec 19): the team picked to win scores more; in the toilet bowl the team picked to sink scores less
+  function phTbIssue(C, dr, c) {
+    const g = C.games.find(x => x.m === C.tb); if (!g) return null;
+    const a = dr.tb[0], b = dr.tb[1]; if (a === "" || b === "" || a == null || b == null) return null;
+    const pick = dr.picks[g.m]; if (pick !== g.t1 && pick !== g.t2) return null;
+    const x = Number(a), y = Number(b); if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+    const mineS = pick === g.t1 ? x : y, other = pick === g.t1 ? y : x;
+    if (mineS === other) return "Your tiebreaker scores are tied. Fantasy games don't end in ties; make one team score more.";
+    if (c === "lid" && mineS > other) return "Your tiebreaker doesn't match your pick: you picked this team to sink, so give it the lower score.";
+    if (c === "crown" && mineS < other) return "Your tiebreaker doesn't match your pick: you picked this team to win, so give it the higher score.";
+    return null;
+  }
+  function phModal(text) {
+    let m = document.getElementById("ph-modal");
+    if (!m) { m = document.createElement("div"); m.id = "ph-modal"; m.innerHTML = '<div class="ph-mbox" role="alertdialog" aria-modal="true"><b>Check your tiebreaker</b><p></p><button type="button" class="ph-save" data-phmclose="1">Fix it</button></div>'; document.body.appendChild(m); }
+    m.querySelector("p").textContent = text; m.hidden = false; m.querySelector("button").focus();
+  }
   function prophecyView() {
     const P = st.ph;
     if (P.forMe !== (phWho() || "") && !P.loading) setTimeout(phLoad, 0);
@@ -5894,8 +5928,8 @@ function wTeam(W, tm) {
         h += `<p class="fine top">${wk.locked ? "Locked " : "Locks "}${esc(phWhen(wk.lock))}.${saved ? ` Saved ${esc(phWhen(saved.at))}.` : wk.locked ? "" : " Not saved yet."}${wk.locked && P.boss ? " Commissioner: you can still change these." : ""}</p><div class="ph-games">`;
         C.games.forEach(g => {
           const isTb = g.m === C.tb;
-          h += `<div class="ph-game${isTb ? " tbg" : ""}">${isTb ? `<span class="tag gold">Tiebreaker</span>` : ""}${mine === "lid" ? `<span class="ph-hint">Who sinks?</span>` : ""}<div class="ph-pair">${[g.t1, g.t2].map(t => `<button type="button" data-php="${g.m}|${t}" aria-pressed="${dr.picks[g.m] === t}"${locked ? " disabled" : ""}><b>${esc(tName(t))}</b><span>${esc(oName(t))}</span></button>`).join(`<span class="vs">vs</span>`)}</div>`;
-          if (isTb) h += `<div class="ph-tb"><span class="muted sm">Tiebreaker: guess each team's score.</span><label><span>${esc(tName(g.t1))}</span><input type="number" inputmode="decimal" min="0" max="400" step="0.01" id="phtb0" value="${esc(String(dr.tb[0] ?? ""))}"${locked ? " disabled" : ""}></label><label><span>${esc(tName(g.t2))}</span><input type="number" inputmode="decimal" min="0" max="400" step="0.01" id="phtb1" value="${esc(String(dr.tb[1] ?? ""))}"${locked ? " disabled" : ""}></label></div>`;
+          h += `<div class="ph-game${isTb ? " tbg" : ""}">${isTb ? `<span class="tag gold">Tiebreaker</span>` : ""}${mine === "lid" ? `<span class="ph-hint">Who sinks? Pick the team you think loses.</span>` : `<span class="ph-hint win">Who wins?</span>`}<div class="ph-pair ${mine}">${[g.t1, g.t2].map(t => { const on = dr.picks[g.m] === t; return `<button type="button" data-php="${g.m}|${t}" aria-pressed="${on}"${locked ? " disabled" : ""}><b>${esc(tName(t))}</b><span>${esc(oName(t))}</span>${on ? `<em class="ph-badge">${mine === "lid" ? "\u{1F6BD} Sinks" : "\u2713 Wins"}</em>` : ""}</button>`; }).join(`<span class="vs">vs</span>`)}</div>`;
+          if (isTb) h += `<div class="ph-tb"><span class="muted sm">Tiebreaker: guess each team's score.</span><label><span>${esc(tName(g.t1))}</span><input type="number" inputmode="decimal" min="0" max="400" step="0.01" id="phtb0" value="${esc(String(dr.tb[0] ?? ""))}"${locked ? " disabled" : ""}></label><label><span>${esc(tName(g.t2))}</span><input type="number" inputmode="decimal" min="0" max="400" step="0.01" id="phtb1" value="${esc(String(dr.tb[1] ?? ""))}"${locked ? " disabled" : ""}></label><p class="ph-tbwarn" id="phtbwarn" role="alert">${esc(phTbIssue(C, dr, mine) || "")}</p></div>`;
           h += `</div>`;
         });
         h += `</div>`;
@@ -5941,15 +5975,19 @@ function wTeam(W, tm) {
   }
   document.addEventListener("input", e => {
     const t = e.target; if (!t || !/^phtb[01]$/.test(t.id)) return;
-    const d = st.ph.draft[st.ph.wk]; if (d) d.tb[+t.id.slice(4)] = t.value;
+    const d = st.ph.draft[st.ph.wk]; if (!d) return; d.tb[+t.id.slice(4)] = t.value;
+    const D = st.ph.data, c = D && D.myContest, W = D && D.weeks.find(x => x.w === st.ph.wk), w = $("phtbwarn");
+    if (c && W && w) w.textContent = phTbIssue(W.contests[c], d, c) || "";
   });
   document.addEventListener("click", e => {
     const b = e.target.closest && e.target.closest("button"); if (!b) return;
     const P = st.ph, ds = b.dataset;
     if (ds.phwk) { P.wk = +ds.phwk; P.msg = null; render(); return; }
     if (ds.php) { const [m, t] = ds.php.split("|").map(Number); const d = P.draft[P.wk]; if (d) { d.picks[m] = t; P.msg = null; render(); } return; }
+    if (ds.phmclose) { const m = document.getElementById("ph-modal"); if (m) m.hidden = true; const f = $("phtb0"); if (f) f.focus(); return; }
     if (ds.phsave) {
       const d = P.draft[P.wk]; if (!d) return;
+      { const c = P.data && P.data.myContest, W = P.data && P.data.weeks.find(x => x.w === P.wk), bad = c && W ? phTbIssue(W.contests[c], d, c) : null; if (bad) { phModal(bad); return; } }
       b.disabled = true; b.textContent = "Saving…";
       fetch("/api/prophecy", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ me: phWho(), week: P.wk, picks: d.picks, tb: d.tb.map(v => v === "" ? NaN : Number(v)), code: P.boss ? P.code : undefined, asCommish: P.boss && P.as && P.as !== st.me }) })
         .then(r => r.json()).then(j => { P.msg = j.ok ? { ok: true, text: "Saved. You can change your picks until the lock." } : { ok: false, text: j.error || "That did not save. Try again." }; if (j.ok) phLoad(); else render(); })
