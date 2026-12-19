@@ -657,11 +657,6 @@ details.sower[open] .sw-tap { display: none; }
 .pcard { position: fixed; z-index: 42; left: 0; right: 0; bottom: 0; max-height: 86vh; overflow-y: auto; overscroll-behavior: contain; background: var(--surface); border-radius: 18px 18px 0 0; box-shadow: 0 -8px 30px color-mix(in srgb, var(--ink) 22%, transparent); padding: 6px max(16px, env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
 @media (min-width: 720px) { .pcard { left: 50%; right: auto; bottom: auto; top: 50%; transform: translate(-50%, -50%); width: min(560px, calc(100vw - 48px)); max-height: 82vh; border-radius: 18px; padding: 6px 20px 20px; } }
 body.pc-open { overflow: hidden; }
-.gag { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 24px; background: color-mix(in srgb, #000 62%, transparent); }
-.gag-box { position: relative; user-select: none; -webkit-user-select: none; width: min(340px, 100%); background: var(--surface); color: var(--ink); border-radius: 18px; padding: 60px 24px 30px; text-align: center; }
-.gag-box .pc-x { position: absolute; top: 10px; right: 10px; }
-.gag-box h2 { margin: 0 0 10px; font-size: 1.6rem; }
-.gag-box p { margin: 0; font-size: 1.05rem; line-height: 1.5; }
 .pc-h { position: sticky; top: 0; z-index: 2; background: var(--surface); display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 12px 0 8px; border-bottom: 1px solid var(--line); }
 .pc-h h2 { margin: 0; font-size: 1.45rem; }
 .pc-h p { margin: 4px 0 0; font-size: .88rem; }
@@ -6176,7 +6171,7 @@ function wTeam(W, tm) {
     if (b.dataset.rm) { const [side, pid] = b.dataset.rm.split("|"); const T = st.trade; T[side] = T[side].filter(p => p !== pid); render(); return; }
     if (b.dataset.swap) { const T = st.trade; st.trade = { a: T.b, b: T.a, aGets: T.bGets, bGets: T.aGets }; render(); return; }
     if (b.dataset.clear) { st.trade = { a: st.trade.a, b: st.trade.b, aGets: [], bGets: [] }; render(); return; }
-    if (b.dataset.me !== undefined) { st.me = b.dataset.me || null; store.set("gb-me", st.me); if (st.me) { st.member = st.me; st.rival = st.me; st.rivalB = null; } render(); gag(); return; }
+    if (b.dataset.me !== undefined) { st.me = b.dataset.me || null; store.set("gb-me", st.me); if (st.me) { st.member = st.me; st.rival = st.me; st.rivalB = null; } render(); return; }
     if (b.dataset.pa) { st.rival = b.dataset.pa; st.rivalB = b.dataset.pb; st.goto = "Head to Head"; render(); return; }
     if (b.dataset.week) { st.week = +b.dataset.week; render(); }
     if (b.dataset.scope) { st.rivalScope = b.dataset.scope; render(); }
@@ -6286,27 +6281,7 @@ function wTeam(W, tm) {
   document.addEventListener("dragleave", e => { const z = e.target.closest && e.target.closest("#dropzone"); if (z) z.classList.remove("over"); });
   document.addEventListener("drop", e => { const z = e.target.closest && e.target.closest("#dropzone"); if (!z) return; e.preventDefault(); z.classList.remove("over"); takeFile(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]); });
 
-  /* ---------- A one-time joke for the title rivals (Benton, Dec 15 2026) ---------- */
-  // Shows once per browser, the first time one of these men opens the app or picks his name. 2026 season only.
-  // Benton is on the list so he can see it too. To replay it, change GAG_KEY.
-  const GAG_KEY = "gb-gag-2026", GAG_YEAR = "2026", GAG_FOR = { "1100260657569570816": "Jake", "1136071558000578560": "Connor", "732454374621724672": "Benton" };  // Sleeper user ids, which survive a name change
-  const GAG = [
-    ["You Can't Win", n => `Sorry, ${n}. It has been mathematically determined that you can't possibly win. You really shouldn't waste your time using this app.`],
-    ["No, Seriously", () => "Benton is going to be the champion this year. You might as well bench all of your players."]];
-  let gagSeen = false;
-  function gag() {
-    const o = st.me && st.model && st.model.owners[st.me], s = st.model && st.model.latest;
-    if (gagSeen || !o || !GAG_FOR[st.me] || !s || s.year !== GAG_YEAR || s.complete || store.get(GAG_KEY)) return;
-    gagSeen = true; store.set(GAG_KEY, "1");
-    const d = document.createElement("div"); d.className = "gag"; let k = 0, t0 = 0;
-    const back = document.activeElement;
-    const draw = () => { t0 = Date.now(); d.innerHTML = `<div class="gag-box" role="alertdialog" aria-modal="true" aria-labelledby="gagT" aria-describedby="gagP"><button type="button" class="pc-x" aria-label="Close">&times;</button><h2 id="gagT">${GAG[k][0]}</h2><p id="gagP">${esc(GAG[k][1](GAG_FOR[st.me]))}</p></div>`; d.querySelector(".pc-x").focus(); };
-    // A fast double tap must not skip the second message
-    const next = () => { if (Date.now() - t0 < 400) return; if (++k < GAG.length) return draw(); document.removeEventListener("keydown", key, true); d.remove(); document.body.classList.remove("pc-open"); if (back && document.contains(back)) back.focus(); };
-    const key = e => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); if (!e.repeat) next(); } else if (e.key === "Tab") { e.preventDefault(); d.querySelector(".pc-x").focus(); } };
-    d.addEventListener("click", e => { e.stopPropagation(); if (e.target.closest(".pc-x")) next(); });
-    document.addEventListener("keydown", key, true); document.body.classList.add("pc-open"); document.body.appendChild(d); draw();
-  }
+
 
   function start(raw) {
     st.raw = raw;
@@ -6327,7 +6302,6 @@ function wTeam(W, tm) {
     $("banner").hidden = !st.model.example;
     if (st.model.exported) $("foot").textContent = `A private league among friends. Not a church ministry or event, and not endorsed by any church. Data from Sleeper, updated ${new Date(st.model.exported).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" })}.`;
     render();
-    gag();
   }
 
   const getJSON = f => fetch(f).then(r => { if (!r.ok) throw new Error(f + " status " + r.status); return r.json(); });

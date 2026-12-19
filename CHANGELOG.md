@@ -4,6 +4,7 @@ Newest first. Times US Central. Earlier history (artifact versions) is in the ar
 
 | Version | Date | Change |
 |---|---|---|
+| 2.2.1 | Dec 18, 2026 | Removed the one-time "You Can't Win" joke pop-up for the title rivals (code and styles). |
 | 2.2 | Dec 18, 2026 | The Prophecy: new Prophecy tab. Toilet bowl teams pick the playoff games (Championship Prophecy, Prophet of the Crown); playoff teams pick who sinks in the toilet bowl (Toilet Bowl Prophecy, Prophet of the Lid). Straight up, 1/2/3 points by round, one tiebreaker game a week (guess both scores), Basiled tag for right calls against Sleeper's projection. Picks save on the server and lock at the week's first kickoff (Sat Dec 19 4 PM CT, Thu Dec 24 7:15 PM CT, Thu Dec 31 7:15 PM CT); Semis and Finals open Tuesday. Everyone's picks show after the lock. Commissioner tools: tiebreaker game, picks for anyone. Site icon from the baptistry-window mark. |
 | 2.1 | Dec 18, 2026 | Auto update from Sleeper: the server builds the export itself, saves it in Neon, refreshes on visits when stale (10 minutes in game windows, 2 hours otherwise) and daily by cron. No more hand exports. |
 | 2.0 | Dec 18, 2026 | Moved from the Claude artifact to Vercel (GitHub `bperret/gambling-baptist`, Neon database). Page and data files unchanged. |
