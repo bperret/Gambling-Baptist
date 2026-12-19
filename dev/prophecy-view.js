@@ -13,7 +13,7 @@
   const phWhen = iso => new Date(iso).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" }) + " CT";
   const PH_NAME = { crown: "Championship Prophecy", lid: "Toilet Bowl Prophecy" };
   const PH_TITLE = { crown: "Prophet of the Crown", lid: "Prophet of the Lid" };
-  function prophecy() {
+  function prophecyView() {
     const P = st.ph;
     if (P.forMe !== (phWho() || "") && !P.loading) setTimeout(phLoad, 0);
     let h = `<h2>The Prophecy</h2><p class="kick">Two pick contests on our playoffs, straight up. The toilet bowl teams pick the playoff games, and the playoff teams pick the toilet bowl. Wild Card picks are worth 1 point, Semis 2, Finals 3.</p>`;
