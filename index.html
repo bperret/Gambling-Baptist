@@ -805,6 +805,13 @@ details.fold[open] > summary::after { content: "\2212"; }
 .ph-boss { margin-top: 28px; }
 .ph-boss .chips { margin: 6px 16px; }
 .ph-boss .ph-tb, .ph-boss .linkish { margin: 0 16px 14px; }
+.ph-banner { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; margin-top: 16px; padding: 14px 16px; border-radius: 16px; text-decoration: none; color: #3b2a12; background: linear-gradient(135deg, #f6dc8a, #d9a93f 55%, #c8922a); border: 1px solid #b9862a; box-shadow: 0 2px 8px rgba(160, 110, 20, .25); }
+.ph-banner > span:not(.tc), .ph-banner b { grid-column: 1; }
+.ph-bk { font-size: .72rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; }
+.ph-banner b { font-family: var(--display); font-variation-settings: "wdth" 80; font-weight: 850; font-size: 1.25rem; line-height: 1.15; }
+.ph-bl { font-size: .9rem; }
+.ph-banner .tc { grid-column: 2; grid-row: 1 / span 3; color: #3b2a12; }
+.ph-banner:active { filter: brightness(.95); }
 </style>
 
 <header class="topbar">
@@ -3142,12 +3149,21 @@ function wTeam(W, tm) {
   }
 
   /* ---------- Home: the 30-second front door ---------- */
+  // Gold Prophecy banner at the top of Home (Dec 18, 2026): names the round still taking picks and its lock; gone after the Finals lock
+  const PH_ROUNDS = [["Wild Card", "2026-12-19T22:00:00Z", null], ["Semis", "2026-12-25T01:15:00Z", "2026-12-22T06:00:00Z"], ["Finals", "2027-01-01T01:15:00Z", "2026-12-29T06:00:00Z"]];
+  function phBanner() {
+    const now = new Date(), r = PH_ROUNDS.find(x => now < new Date(x[1]));
+    if (!r) return "";
+    const open = !r[2] || now >= new Date(r[2]);
+    const line = open ? `${r[0]} picks lock ${phWhen(r[1])}.` : `${r[0]} picks open ${phWhen(r[2])}.`;
+    return `<a class="ph-banner" href="#prophecy"><span class="ph-bk">The Prophecy</span><b>Make Your Prophecy Picks for the Playoffs</b><span class="ph-bl">${esc(line)} Tap to pick.</span><span class="tc" aria-hidden="true">\u203a</span></a>`;
+  }
   function home() {
     const s = st.model.latest;
     const w = s.weeks[s.weeks.length - 1];
     if (!w) return `<p class="empty">No scored weeks yet.</p>`;
     const preach = sermon(s, w, true), lines = preach.lines.slice(0, SERMON_HOME);
-    let h = vigilTile() + meBlock(s);
+    let h = phBanner() + vigilTile() + meBlock(s);
     h += `<section class="hero share"><div class="share-top"><span class="share-brand">Gambling Baptist</span><span class="share-wk">${esc(s.year)} · Week ${w}</span></div><p class="hero-k">${preach.kicker}</p><h2 class="hero-h st">${preach.title}</h2><ol class="sermon">${lines.map(l => `<li>${l}</li>`).join("")}</ol>${preach.benediction ? `<p class="sermon-ben"><span class="sl">Benediction</span>${preach.benediction}</p>` : ""}<p class="share-hint">Screenshot this card and post it in GroupMe.</p>${goBtn("week", "Weekly Recap")}Read the full recap</button></section>`;
     const rec0 = recordOfWeek();
     if (rec0) h += `<div class="didyou"><span class="dk">Did you know</span><span class="dt">${rec0}</span></div>`;
