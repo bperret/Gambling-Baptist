@@ -3,6 +3,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
+<style>#gb-fresh{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(78px + env(safe-area-inset-bottom,0px));z-index:60;font:600 15px/1.2 inherit;padding:12px 18px;border-radius:999px;border:0;background:var(--blue);color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.2);cursor:pointer}</style>
 <style>
 /* Layout: phone first. A slim sticky bar (name + season), one reading column, a thumb-reach tab bar at the bottom.
    Wider screens swap the bottom bar for top tabs. The twelve baptistry-window panes are the one decorative mark. */
@@ -6159,7 +6160,23 @@ function wTeam(W, tm) {
   // A page republished from the drop zone carries its data inline; otherwise read the published files
   const inlineJSON = id => { const el = document.getElementById(id); if (!el) return null; try { return JSON.parse(el.textContent); } catch (e) { return null; } };
   const dIn = inlineJSON("gb-data"), vIn = inlineJSON("gb-values");
-  Promise.all([dIn ? Promise.resolve(dIn) : getJSON("data.json"), vIn ? Promise.resolve(vIn) : getJSON("values.json").catch(() => null), getJSON("notes.json").catch(() => null), getJSON("hurt.json").catch(() => null)])
+  // Vercel (Dec 18): league data comes from /api/data, built from Sleeper on the server. data.json is the fallback.
+  // When the server says the data is stale, ask it to refresh in the background and offer the new data with one tap.
+  const loadData = () => fetch("/api/data", { cache: "no-store" }).then(r => {
+    if (!r.ok) throw new Error("api " + r.status);
+    if (r.headers.get("x-gb-stale") === "1") setTimeout(liveRefresh, 1500);
+    return r.json();
+  }).catch(() => getJSON("data.json"));
+  function liveRefresh() {
+    fetch("/api/refresh", { cache: "no-store" }).then(r => r.json()).then(j => {
+      if (!j || !j.ran || !j.changed) return;
+      let b = document.getElementById("gb-fresh");
+      if (!b) { b = document.createElement("button"); b.id = "gb-fresh"; b.type = "button"; document.body.appendChild(b); }
+      b.textContent = "New scores are in. Tap to update.";
+      b.onclick = () => { b.remove(); fetch("/api/data", { cache: "no-store" }).then(r => r.json()).then(raw => start(raw)).catch(() => location.reload()); };
+    }).catch(() => {});
+  }
+  Promise.all([dIn ? Promise.resolve(dIn) : loadData(), vIn ? Promise.resolve(vIn) : getJSON("values.json").catch(() => null), getJSON("notes.json").catch(() => null), getJSON("hurt.json").catch(() => null)])
     .then(([raw, vals, notes, hurt]) => { st.values = vals; st.notes = notes; st.hurt = hurt; start(raw); })
     .catch(e => { $("view").innerHTML = `<p class="empty">The league data did not load (${esc(e.message)}). Refresh the page to try again.</p>`; });
 })();
