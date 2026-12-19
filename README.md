@@ -31,3 +31,14 @@ Live at https://gambling-baptist.vercel.app. Moved here from the Claude artifact
 ## House rules
 
 Baptist flair, clean, nothing inflammatory. No features that copy what Sleeper already shows. Every change rotates the Did You Know fact.
+
+## The Prophecy (fantasy playoffs pick contest)
+
+* `api/prophecy.js` and the Prophecy tab in `index.html` (`prophecy()`).
+* Championship Prophecy: the six toilet bowl teams (Minor Prophets) pick the playoff games. Toilet Bowl Prophecy: the six playoff teams (Major Prophets) pick who sinks in the toilet bowl. Sides are saved the first time both brackets show six teams and never change.
+* Games per round: Wild Card 2, Semis 2, Finals 1 (Sleeper bracket games with no placement, plus the title or lid game). Placement games are left out.
+* Results come from Sleeper's brackets (`w` is the team that moves on; in the toilet bowl that is the scoreboard loser). Points 1, 2, 3 by round.
+* Locks (Central): Wild Card Sat Dec 19 4:00 PM; Semis Thu Dec 24 7:15 PM, opens Tue Dec 22; Finals Thu Dec 31 7:15 PM, opens Tue Dec 29. Set in `WEEKS`.
+* Tiebreaker: one game per contest per week (the first game unless the commissioner picks another); pickers guess both scores; ties go to the smallest total miss. A missing guess counts as 0 and 0.
+* Basiled: a right pick that went against Sleeper's projection of the two starting lineups.
+* Commissioner: open the Commissioner panel at the bottom of the tab with `COMMISH_CODE` to set the tiebreaker game and make or fix picks for anyone, even after the lock.
