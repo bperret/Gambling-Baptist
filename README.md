@@ -28,6 +28,17 @@ Live at https://gambling-baptist.vercel.app. Moved here from the Claude artifact
 * `COMMISH_CODE` in Environment Variables (Production).
 * `/api/health` says yes or no for each setting and whether the database answers. It never shows a value.
 
+## Making Changes
+
+### App Checks
+
+How to work on any app is in the App Roster's [Working Rules](https://claude.ai/artifact/MoJ2Mh1nVe2FQgY1GtHzTu#sheet-sht_8mncjj2z5r.0). Unique to this app:
+
+* **Run:** none in this repo yet. The old checks are in `app/checks/` on the `app-source` branch of `bperret/Gambling-Baptist-` and have not been moved over.
+* **Test as:** someone with no name picked, Benton, and one other member. Open every page each way at phone width. The picked name is saved in the browser as `gb-me`.
+* **Broke before:** a new tab reused a function name and broke Home for anyone with a name picked (Dec 18). The playoff simulator left a seed empty after some picks. Injury calls were saved inside another player's entry.
+* **Not checked:** everything. Until checks exist here, test by hand before a push, because a push to `main` goes live.
+
 ## House rules
 
 Baptist flair, clean, nothing inflammatory. No features that copy what Sleeper already shows. Every change rotates the Did You Know fact.
