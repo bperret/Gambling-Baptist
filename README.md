@@ -1,0 +1,33 @@
+# Gambling Baptist
+
+League app for the Gambling Baptist fantasy league (Frisco First, Sleeper, 12 teams, full PPR).
+Live at https://gambling-baptist.vercel.app. Moved here from the Claude artifact on Dec 18, 2026.
+
+## How it runs
+
+* `index.html` is the whole app page, unchanged from the artifact except for where it reads league data.
+* `values.json`, `notes.json`, and `hurt.json` are the trade values, player notes (Gleanings), and injury calls. Update them by committing new files.
+* `data.json` is the last hand export (Dec 15). The page uses it only if the server data cannot load.
+* Data lives in Neon Postgres, one table `kv`, created on the first request.
+
+## Auto update from Sleeper
+
+* `lib/export.js` is the server copy of the Sleeper export tool (repo `bperret/Gambling-Baptist-`). It builds the same `league-export.json` shape (`ffbc-sleeper-v3`). Keep the two in step, or retire the tool.
+* `/api/data` serves the saved export and says whether it is stale.
+* `/api/refresh` rebuilds it from Sleeper and saves it. It never runs twice at once and at most once every 5 minutes. `?force=1&code=<COMMISH_CODE>` skips the wait.
+* Stale means older than 10 minutes on Thu, Sat, Sun, and Mon from 11 AM to 1 AM Central, otherwise 2 hours. A visit to a stale page starts a refresh in the background, and the page offers "New scores are in. Tap to update."
+* Vercel's cron runs `/api/refresh` once a day at 4:13 AM Central as a backup.
+* Sleeper's player file is kept trimmed in the database and repulled every 12 hours.
+* The Did You Know fact rotates whenever a refresh changes the data (`dykBump`).
+* Projections and stats come from Sleeper addresses that are not in its documented API. They can change without notice.
+
+## Setup (done Dec 18)
+
+* Vercel project `gambling-baptist`, framework preset Other, deploys every push to main.
+* Neon Postgres connected in Storage (adds `DATABASE_URL`).
+* `COMMISH_CODE` in Environment Variables (Production).
+* `/api/health` says yes or no for each setting and whether the database answers. It never shows a value.
+
+## House rules
+
+Baptist flair, clean, nothing inflammatory. No features that copy what Sleeper already shows. Every change rotates the Did You Know fact.
