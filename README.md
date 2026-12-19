@@ -42,3 +42,11 @@ Baptist flair, clean, nothing inflammatory. No features that copy what Sleeper a
 * Tiebreaker: one game per contest per week (the first game unless the commissioner picks another); pickers guess both scores; ties go to the smallest total miss. A missing guess counts as 0 and 0.
 * Basiled: a right pick that went against Sleeper's projection of the two starting lineups.
 * Commissioner: open the Commissioner panel at the bottom of the tab with `COMMISH_CODE` to set the tiebreaker game and make or fix picks for anyone, even after the lock.
+
+## Gleanings sources and the old build
+
+* `lr`: JJ Zachariason's Monday data thread, public on Bluesky (lateroundqb.bsky.social). Read it through `public.api.bsky.app/xrpc/app.bsky.feed.getPostThread`; the API returns about 10 posts per call, so page from the last post's uri.
+* `nl`: The FF Newsletter (theffnewsletter.substack.com). The newest posts are in `/api/v1/archive?sort=new`; the Wednesday or Thursday issue is free, the Saturday "11th Hour" is paid only.
+* `pl` (Pitcher List) and `ez` (The Endzone View) come from Benton.
+* Each source replaces only its own notes. Rostered offensive players only, facts only, no advice, no source named in a note.
+* Before Dec 18, 2026 the app was built from `src/app.js` on the `app-source` branch of `bperret/Gambling-Baptist-` with `tools/build.py`. That build is retired: `index.html` in this repo is now the source. Do not rebuild from `app-source`; it would undo the Vercel changes.
