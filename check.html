@@ -1,0 +1,15 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Shape check</title></head><body><pre id="o">checking</pre><script>
+// Temporary: compares the server build with the Dec 15 export file, key by key. Removed after the check.
+const shape=(a,b,p,out,depth)=>{ if(depth>4)return; const ta=Array.isArray(a)?"array":typeof a, tb=Array.isArray(b)?"array":typeof b;
+ if(a===null||b===null)return; if(ta!==tb){out.push("TYPE "+p+" file:"+ta+" server:"+tb);return}
+ if(ta==="object"){ const ka=Object.keys(a),kb=Object.keys(b); const num=ka.every(k=>/^\d+$/.test(k));
+  if(!num){ka.filter(k=>!(k in b)).forEach(k=>out.push("MISSING in server "+p+"."+k)); kb.filter(k=>!(k in a)).forEach(k=>out.push("EXTRA in server "+p+"."+k));}
+  const ks=num?ka.filter(k=>k in b).slice(0,2):ka.filter(k=>k in b); ks.forEach(k=>shape(a[k],b[k],p+"."+k,out,depth+1)); }
+ else if(ta==="array"&&a.length&&b.length)shape(a[0],b[0],p+"[0]",out,depth+1); };
+Promise.all([fetch("data.json").then(r=>r.json()),fetch("/api/data").then(r=>r.json())]).then(([f,s])=>{const out=[];shape(f,s,"",out,0);
+ const n=o=>Object.keys(o||{}).length;
+ out.push("players file "+n(f.players)+" server "+n(s.players));out.push("injuries file "+n(f.injuries)+" server "+n(s.injuries));
+ out.push("seasons "+f.seasons.length+"/"+s.seasons.length+"; weeks 2026 file "+n(f.seasons[0].matchups)+" server "+n(s.seasons[0].matchups));
+ out.push("state "+JSON.stringify(f.state)+" / "+JSON.stringify(s.state)); out.push("dyk "+f.dykBump+" / "+s.dykBump);
+ document.getElementById("o").textContent=out.join("\n")}).catch(e=>document.getElementById("o").textContent="ERR "+e.message);
+</script></body></html>
