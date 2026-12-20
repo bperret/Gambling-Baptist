@@ -2,7 +2,14 @@
   "name": "gambling-baptist",
   "private": true,
   "type": "module",
+  "scripts": {
+    "check": "node dev/check.mjs"
+  },
   "dependencies": {
     "@neondatabase/serverless": "^1.0.0"
+  },
+  "devDependencies": {
+    "acorn": "8.14.0",
+    "jsdom": "26.1.0"
   }
 }

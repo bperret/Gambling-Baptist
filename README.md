@@ -34,10 +34,12 @@ Live at https://gambling-baptist.vercel.app. Moved here from the Claude artifact
 
 How to work on any app is in the App Roster's [Working Rules](https://claude.ai/artifact/MoJ2Mh1nVe2FQgY1GtHzTu#sheet-sht_8mncjj2z5r.0). Unique to this app:
 
-* **Run:** none in this repo yet. The old checks are in `app/checks/` on the `app-source` branch of `bperret/Gambling-Baptist-` and have not been moved over.
+* **Run:** `npm install` once, then `npm run check` (`dev/check.mjs`). Vercel runs it before every deploy; a failure stops the deploy and the old version stays live.
 * **Test as:** someone with no name picked, Benton, and one other member. Open every page each way at phone width. The picked name is saved in the browser as `gb-me`.
 * **Broke before:** a new tab reused a function name and broke Home for anyone with a name picked (Dec 18). The playoff simulator left a seed empty after some picks. Injury calls were saved inside another player's entry.
-* **Not checked:** everything. Until checks exist here, test by hand before a push, because a push to `main` goes live.
+* **Checked:** every script parses, no function name is used twice in one scope, the data files read, and all 19 pages open with no name, as Benton and as Connor, with no crash or bad text.
+* **Not checked:** layout, whether the numbers are right, saving Prophecy picks, and the live Sleeper refresh. The check uses the saved `data.json`, not live data. The old number rechecks (Book of Numbers, brackets, correlations) are still in `app/checks/` on the `app-source` branch of `bperret/Gambling-Baptist-`.
+* **New files:** Vercel serves only the files that `vercel.json` copies into `public/`. Add a new page file or data file to that list.
 
 ## House rules
 

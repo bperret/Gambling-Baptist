@@ -4,6 +4,7 @@ Newest first. Times US Central. Earlier history (artifact versions) is in the ar
 
 | Version | Date | Change |
 |---|---|---|
+| Checks | Dec 20, 2026 | New `dev/check.mjs` opens every page three ways. Vercel runs it before every deploy and a failure stops the deploy. No app change. |
 | Docs | Dec 19, 2026 | README: Making Changes with App Checks (how to test this app, what broke before, what nothing checks). No app change. |
 | 2.4 | Dec 19, 2026 | Prophecy picks: Toilet Bowl picks turn red with a "Sinks" flush badge and the hint says to pick the team you think loses; Championship picks turn green with a "Wins" check. The tiebreaker must match the pick (the team picked to win scores more; the team picked to sink scores less; no ties): a live warning under the scores, a pop-up that blocks the save, and the same check on the server. |
 | 2.3.1 | Dec 18, 2026 | Gleanings: the Week 14 Monday data thread (Dec 14) replaces the Week 13 `lr` notes (85 player, 8 team), and the Dec 17 newsletter ("Surviving Saquon") replaces the Dec 10 `nl` notes (28 player, 5 team). Rostered offensive players only, facts only, no sources named. The Week 13 `pl` and `ez` notes stay until new editions arrive. Did You Know rotated (`DYK_SEED` 86). |

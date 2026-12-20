@@ -1,4 +1,7 @@
 {
+  "framework": null,
+  "buildCommand": "node dev/check.mjs && mkdir -p public && cp index.html data.json values.json notes.json hurt.json *.png *.ico public/",
+  "outputDirectory": "public",
   "functions": { "api/refresh.js": { "maxDuration": 60 } },
   "crons": [{ "path": "/api/refresh", "schedule": "13 10 * * *" }],
   "headers": [
