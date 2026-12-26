@@ -4,6 +4,7 @@ Newest first. Times US Central. Earlier history (artifact versions) is in the ar
 
 | Version | Date | Change |
 |---|---|---|
+| 2.5.1 | Dec 26, 2026 | Gleanings: Week 15 stat lines from ESPN box scores (`box`, 127 player and 2 team notes) replace the Week 13 Endzone View notes, which had no newer edition we could open. Did You Know rotated (`DYK_SEED` 89). |
 | 2.5 | Dec 26, 2026 | Title and lid odds use the real playoff results. A game Sleeper has settled is no longer simulated, eliminated teams show "Out," and the Projected Brackets mark finished games as Final (Won, Out, Sinks, Safe). A game in progress counts once Sleeper settles it. `dev/check.mjs` now tests this. |
 | 2.4.2 | Dec 26, 2026 | Gleanings: Week 15 Monday data thread (`lr`, 82 player and 11 team notes), the Dec 24 newsletter (`nl`, 32 and 3) and the Week 14 Pitcher List roundup, its last of 2026 (`pl`, 112 and 6). No Endzone View newer than Week 13 was found, so those notes stay. Did You Know rotated (`DYK_SEED` 88). |
 | 2.4.1 | Dec 26, 2026 | Commissioner's calls for Week 17: Davante Adams out for the season (was back Week 17). Carnell Tate, Mike Evans and Zach Charbonnet back Week 17. Rico Dowdle, Amon-Ra St. Brown, Rhamondre Stevenson, DJ Moore and Woody Marks count as in (Dowdle was out for the season). Did You Know rotated (`DYK_SEED` 87). |
