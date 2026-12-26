@@ -41,7 +41,7 @@ if (J["data.json"] && (!/^ffbc-sleeper-v\d+$/.test(J["data.json"].format || "") 
 const pages = (code.match(/const views = \[([^\]]+)\];/) || ["", ""])[1].match(/[a-z]+/g) || [];
 if (pages.length < 10) fail("could not read the list of pages");
 const wait = ms => new Promise(r => setTimeout(r, ms));
-async function visit(label, me) {
+async function visit(label, me, settled = 0) {
   const vc = new VirtualConsole();
   vc.on("jsdomError", e => { if (!/Not implemented|Could not load|Could not parse CSS/.test(e.message)) fail(`${label}: ${(e.detail && e.detail.message) || e.message}`); });
   const dom = new JSDOM(html, {
@@ -63,6 +63,8 @@ async function visit(label, me) {
     else if (t.length < 60) fail(`${label}, ${p}: the page is nearly empty`);
     const b = !err && t.match(/.{0,40}(\bundefined\b|\bNaN\b|\[object Object\]|Infinity).{0,20}/); if (b) fail(`${label}, ${p}: bad text "${b[0].trim()}"`);
   }
+  // The bracket page must show settled games as real results, not simulate them again (Dec 26)
+  if (settled) { w.location.hash = "#land"; await wait(200); const t = w.document.getElementById("view").textContent, n = (t.match(/· Final/g) || []).length; if (n !== settled) fail(`${label}: ${n} games shown as final, expected ${settled}`); }
   w.close();
 }
 if (!fails.length) {
@@ -70,6 +72,14 @@ if (!fails.length) {
   await visit("no name", null);
   for (const n of ["BentonPerret", "DictatorWest"]) { if (id(n)) await visit(n, id(n)); else fail(`member ${n} is not in data.json`); }
 }
+// 4. With the first playoff round settled, all four of its games show as final. Skipped once the saved export is past Week 15.
+{ const D = J["data.json"], s = D && D.seasons && D.seasons[0], r1 = b => ((s && s[b]) || []).filter(m => m.r === 1 && m.p == null && m.t1 && m.t2);
+  const all = [...r1("winners_bracket"), ...r1("losers_bracket")];
+  if (!fails.length && all.length === 4 && all.every(m => !m.w)) {
+    const keep = J["data.json"], C = structuredClone(D); J["data.json"] = C;
+    for (const b of ["winners_bracket", "losers_bracket"]) C.seasons[0][b].filter(m => m.r === 1 && m.p == null).forEach(m => { m.w = m.t2; m.l = m.t1; });
+    await visit("first round settled", null, 4); J["data.json"] = keep;
+  } }
 fails.forEach(f => console.log("FAIL", f));
 console.log(fails.length ? `${fails.length} failed` : `all checks pass: ${pages.length} pages, 3 ways each`);
 process.exit(fails.length ? 1 : 0);
