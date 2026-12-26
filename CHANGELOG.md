@@ -4,6 +4,7 @@ Newest first. Times US Central. Earlier history (artifact versions) is in the ar
 
 | Version | Date | Change |
 |---|---|---|
+| 2.4.1 | Dec 26, 2026 | Commissioner's calls for Week 17: Davante Adams out for the season (was back Week 17). Carnell Tate, Mike Evans and Zach Charbonnet back Week 17. Rico Dowdle, Amon-Ra St. Brown, Rhamondre Stevenson, DJ Moore and Woody Marks count as in (Dowdle was out for the season). Did You Know rotated (`DYK_SEED` 87). |
 | Checks | Dec 20, 2026 | New `dev/check.mjs` opens every page three ways. Vercel runs it before every deploy and a failure stops the deploy. No app change. |
 | Docs | Dec 19, 2026 | README: Making Changes with App Checks (how to test this app, what broke before, what nothing checks). No app change. |
 | 2.4 | Dec 19, 2026 | Prophecy picks: Toilet Bowl picks turn red with a "Sinks" flush badge and the hint says to pick the team you think loses; Championship picks turn green with a "Wins" check. The tiebreaker must match the pick (the team picked to win scores more; the team picked to sink scores less; no ties): a live warning under the scores, a pop-up that blocks the save, and the same check on the server. |
