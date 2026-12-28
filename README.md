@@ -59,6 +59,7 @@ Baptist flair, clean, nothing inflammatory. No features that copy what Sleeper a
 ## Gleanings sources and the old build
 
 * `lr`: JJ Zachariason's Monday data thread, public on Bluesky (lateroundqb.bsky.social). Read it through `public.api.bsky.app/xrpc/app.bsky.feed.getPostThread`; the API returns about 10 posts per call, so page from the last post's uri. If the thread breaks off early, read `app.bsky.feed.getAuthorFeed` with `filter=posts_with_replies` and a cursor just after the thread's time.
+  Week 15 (Dec 21) was its last thread of 2026.
 * `nl`: The FF Newsletter (theffnewsletter.substack.com). The newest posts are in `/api/v1/archive?sort=new`; the Wednesday or Thursday issue is free, the Saturday "11th Hour" is paid only.
 * `pl` (Pitcher List): the roundup is at `football.pitcherlist.com/what-we-saw-roundup-week-N/`, with one `?series_post=` page per game. Week 14 was the last one of 2026.
 * `ez` (The Endzone View, by TD Hill) is on theweekinfantasy.com, but recent weeks could not be found by address or search on Dec 26, 2026. If Benton has the text, it replaces `box`.
